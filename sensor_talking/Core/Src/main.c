@@ -122,29 +122,29 @@ PUTCHAR_PROTOTYPE
 
 // --- DECODER MATH: CONVERT RAW BME280 BYTES TO ACTUAL PHYSICAL VALUES ---
 int32_t BME280_Compensate_T(int32_t adc_T) {
-    int32_t var1, var2, T;
-    var1 = ((((adc_T>>3) - ((int32_t)dig_T1<<1))) * ((int32_t)dig_T2)) >> 11;
-    var2 = (((((adc_T>>4) - ((int32_t)dig_T1)) * ((adc_T>>4) - ((int32_t)dig_T1))) >> 12) * ((int32_t)dig_T3)) >> 14;
-    t_fine = var1 + var2;
-    T = (t_fine * 5 + 128) >> 8;
-    return T;
+  int32_t var1, var2, T;
+  var1 = ((((adc_T>>3) - ((int32_t)dig_T1<<1))) * ((int32_t)dig_T2)) >> 11;
+  var2 = (((((adc_T>>4) - ((int32_t)dig_T1)) * ((adc_T>>4) - ((int32_t)dig_T1))) >> 12) * ((int32_t)dig_T3)) >> 14;
+  t_fine = var1 + var2;
+  T = (t_fine * 5 + 128) >> 8;
+  return T;
 }
 
 uint32_t BME280_Compensate_P(int32_t adc_P) {
-    int64_t var1, var2, p;
-    var1 = ((int64_t)t_fine) - 128000;
-    var2 = var1 * var1 * (int64_t)dig_P6;
-    var2 = var2 + ((var1 * (int64_t)dig_P5) << 17);
-    var2 = var2 + (((int64_t)dig_P4) << 31);
-    var1 = ((var1 * var1 * (int64_t)dig_P3) >> 8) + ((var1 * (int64_t)dig_P2) << 12);
-    var1 = (((((int64_t)1) << 47) + var1)) * ((int64_t)dig_P1) >> 33;
-    if (var1 == 0) return 0; // Prevent fatal division-by-zero crashes
-    p = 1048576 - adc_P;
-    p = (((p << 31) - var2) * 3125) / var1;
-    var1 = (((int64_t)dig_P9) * (p >> 13) * (p >> 13)) >> 25;
-    var2 = (((int64_t)dig_P8) * p) >> 19;
-    p = ((p + var1 + var2) >> 8) + (((int64_t)dig_P7) << 4);
-    return (uint32_t)p;
+  int64_t var1, var2, p;
+  var1 = ((int64_t)t_fine) - 128000;
+  var2 = var1 * var1 * (int64_t)dig_P6;
+  var2 = var2 + ((var1 * (int64_t)dig_P5) << 17);
+  var2 = var2 + (((int64_t)dig_P4) << 35);
+  var1 = ((var1 * var1 * (int64_t)dig_P3) >> 8) + ((var1 * (int64_t)dig_P2) << 12);
+  var1 = (((((int64_t)1) << 47) + var1)) * ((int64_t)dig_P1) >> 33;
+  if (var1 == 0) return 0; // Prevent fatal division-by-zero crashes
+  p = 1048576 - adc_P;
+  p = (((p << 31) - var2) * 3125) / var1;
+  var1 = (((int64_t)dig_P9) * (p >> 13) * (p >> 13)) >> 25;
+  var2 = (((int64_t)dig_P8) * p) >> 19;
+  p = ((p + var1 + var2) >> 8) + (((int64_t)dig_P7) << 4);
+  return (uint32_t)p;
 }
 
 // --- SAFE, NON-INTERRUPT WAY TO CHECK FOR AN "ENTER" KEYPRESS ---
@@ -152,14 +152,14 @@ uint32_t BME280_Compensate_P(int32_t adc_P) {
 // for long, and never touches the NVIC/interrupt vector table.
 static uint8_t Check_Enter_Pressed(void)
 {
-    uint8_t byte;
-    if (HAL_UART_Receive(&huart2, &byte, 1, 5) == HAL_OK) // 5 ms timeout poll
-    {
-        if (byte == '\r' || byte == '\n') {
-            return 1;
-        }
+  uint8_t byte;
+  if (HAL_UART_Receive(&huart2, &byte, 1, 5) == HAL_OK) // 5 ms timeout poll
+  {
+    if (byte == '\r' || byte == '\n') {
+      return 1;
     }
-    return 0;
+  }
+  return 0;
 }
 
 // --- SAFE I2C1 RE-INITIALIZATION (does NOT call Error_Handler on failure) ---
@@ -170,22 +170,22 @@ static uint8_t Check_Enter_Pressed(void)
 // so the rest of the program (button, UART, main loop) keeps running.
 static HAL_StatusTypeDef I2C1_SafeReinit(void)
 {
-    HAL_I2C_DeInit(&hi2c1);
-    HAL_Delay(10);
+  HAL_I2C_DeInit(&hi2c1);
+  HAL_Delay(10);
 
-    hi2c1.Instance = I2C1;
-    hi2c1.Init.ClockSpeed = 100000;
-    hi2c1.Init.DutyCycle = I2C_DUTYCYCLE_2;
-    hi2c1.Init.OwnAddress1 = 0;
-    hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
-    hi2c1.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
-    hi2c1.Init.OwnAddress2 = 0;
-    hi2c1.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
-    hi2c1.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
+  hi2c1.Instance = I2C1;
+  hi2c1.Init.ClockSpeed = 100000;
+  hi2c1.Init.DutyCycle = I2C_DUTYCYCLE_2;
+  hi2c1.Init.OwnAddress1 = 0;
+  hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+  hi2c1.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+  hi2c1.Init.OwnAddress2 = 0;
+  hi2c1.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+  hi2c1.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
 
-    HAL_StatusTypeDef status = HAL_I2C_Init(&hi2c1);
-    HAL_Delay(10);
-    return status; // caller decides what to do -- NEVER calls Error_Handler() here
+  HAL_StatusTypeDef status = HAL_I2C_Init(&hi2c1);
+  HAL_Delay(10);
+  return status; // caller decides what to do -- NEVER calls Error_Handler() here
 }
 
 // --- I2C BUS RECOVERY ---
@@ -196,23 +196,23 @@ static HAL_StatusTypeDef I2C1_SafeReinit(void)
 // instead, which requires knowing the exact I2C1 SCL/SDA pin assignment.
 static void I2C_Bus_Recover(void)
 {
-    printf("!!! I2C BUS RECOVERY TRIGGERED after %u consecutive failures !!!\r\n", i2c_consec_fail_count);
-    fflush(stdout);
+  printf("!!! I2C BUS RECOVERY TRIGGERED after %u consecutive failures !!!\r\n", i2c_consec_fail_count);
+  fflush(stdout);
 
-    HAL_StatusTypeDef status = I2C1_SafeReinit();
+  HAL_StatusTypeDef status = I2C1_SafeReinit();
 
-    if (status == HAL_OK) {
-        // Re-wake the MPU6050 in case its internal state needs to be reasserted
-        uint8_t wake_buf[2] = { MPU6050_PWR_MGMT_1, 0x00 };
-        HAL_I2C_Master_Transmit(&hi2c1, MPU6050_ADDR, wake_buf, 2, 100);
-        printf("I2C recovery: peripheral re-initialized OK.\r\n");
-    } else {
-        printf("I2C recovery FAILED (HAL status %d) -- check wiring/connections. Will keep retrying.\r\n", (int)status);
-    }
-    fflush(stdout);
+  if (status == HAL_OK) {
+    // Re-wake the MPU6050 in case its internal state needs to be reasserted
+    uint8_t wake_buf[2] = { MPU6050_PWR_MGMT_1, 0x00 };
+    HAL_I2C_Master_Transmit(&hi2c1, MPU6050_ADDR, wake_buf, 2, 100);
+    printf("I2C recovery: peripheral re-initialized OK.\r\n");
+  } else {
+    printf("I2C recovery FAILED (HAL status %d) -- check wiring/connections. Will keep retrying.\r\n", (int)status);
+  }
+  fflush(stdout);
 
-    i2c_consec_fail_count = 0;
-    last_recovery_tick = HAL_GetTick();
+  i2c_consec_fail_count = 0;
+  last_recovery_tick = HAL_GetTick();
 }
 
 // --- SHARED START/STOP LOGIC ---
@@ -220,15 +220,15 @@ static void I2C_Bus_Recover(void)
 // calls never run inside interrupt context.
 static void Handle_Streaming_Toggle(void)
 {
-    streaming_active = !streaming_active;
-    HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin); // visual confirmation, independent of terminal
-    if (streaming_active) {
-        printf("--- STREAMING STARTED ---\r\n");
-        printf("AccelX_g,AccelY_g,AccelZ_g,Temp_C,Press_hPa,AccelOK,BmeOK\r\n");
-    } else {
-        printf("--- STREAMING STOPPED ---\r\n");
-    }
-    fflush(stdout);
+  streaming_active = !streaming_active;
+  HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin); // visual confirmation, independent of terminal
+  if (streaming_active) {
+    printf("--- STREAMING STARTED ---\r\n");
+    printf("AccelX_g,AccelY_g,AccelZ_g,Temp_C,Press_hPa,AccelOK,BmeOK\r\n");
+  } else {
+    printf("--- STREAMING STOPPED ---\r\n");
+  }
+  fflush(stdout);
 }
 
 /* USER CODE END 0 */
@@ -277,27 +277,27 @@ int main(void)
   i2c_buf[0] = MPU6050_PWR_MGMT_1;
   i2c_buf[1] = 0x00;
   if (HAL_I2C_Master_Transmit(&hi2c1, MPU6050_ADDR, i2c_buf, 2, 100) != HAL_OK) {
-      printf("BUS_ERROR: MPU6050 Init Failed\r\n");
+    printf("BUS_ERROR: MPU6050 Init Failed\r\n");
   }
 
   // 2. READ BME280 FACTORY CALIBRATION PARAMS (24 consecutive memory bytes)
   i2c_buf[0] = BME280_REG_DIG_T1;
   HAL_I2C_Master_Transmit(&hi2c1, BME280_ADDR, i2c_buf, 1, 100);
   if (HAL_I2C_Master_Receive(&hi2c1, BME280_ADDR, i2c_buf, 24, 100) == HAL_OK) {
-      dig_T1 = (i2c_buf[1] << 8) | i2c_buf[0];
-      dig_T2 = (i2c_buf[3] << 8) | i2c_buf[2];
-      dig_T3 = (i2c_buf[5] << 8) | i2c_buf[4];
-      dig_P1 = (i2c_buf[7] << 8) | i2c_buf[6];
-      dig_P2 = (i2c_buf[9] << 8) | i2c_buf[8];
-      dig_P3 = (i2c_buf[11] << 8) | i2c_buf[10];
-      dig_P4 = (i2c_buf[13] << 8) | i2c_buf[12];
-      dig_P5 = (i2c_buf[15] << 8) | i2c_buf[14];
-      dig_P6 = (i2c_buf[17] << 8) | i2c_buf[16];
-      dig_P7 = (i2c_buf[19] << 8) | i2c_buf[18];
-      dig_P8 = (i2c_buf[21] << 8) | i2c_buf[20];
-      dig_P9 = (i2c_buf[23] << 8) | i2c_buf[22];
+    dig_T1 = (i2c_buf[1] << 8) | i2c_buf[0];
+    dig_T2 = (i2c_buf[3] << 8) | i2c_buf[2];
+    dig_T3 = (i2c_buf[5] << 8) | i2c_buf[4];
+    dig_P1 = (i2c_buf[7] << 8) | i2c_buf[6];
+    dig_P2 = (i2c_buf[9] << 8) | i2c_buf[8];
+    dig_P3 = (i2c_buf[11] << 8) | i2c_buf[10];
+    dig_P4 = (i2c_buf[13] << 8) | i2c_buf[12];
+    dig_P5 = (i2c_buf[15] << 8) | i2c_buf[14];
+    dig_P6 = (i2c_buf[17] << 8) | i2c_buf[16];
+    dig_P7 = (i2c_buf[19] << 8) | i2c_buf[18];
+    dig_P8 = (i2c_buf[21] << 8) | i2c_buf[20];
+    dig_P9 = (i2c_buf[23] << 8) | i2c_buf[22];
   } else {
-      printf("BUS_ERROR: BME280 Calib Table Read Failed\r\n");
+    printf("BUS_ERROR: BME280 Calib Table Read Failed\r\n");
   }
   fflush(stdout);
 
@@ -313,91 +313,92 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    // Start/stop requests: ENTER in the terminal (polled, 5 ms max wait) or
+    // the B1 button (flag set by the EXTI callback). Both are handled here,
+    // outside interrupt context, so printf() never runs inside an ISR.
+    uint8_t toggle_requested = Check_Enter_Pressed();
+    if (button_event_pending)
+    {
+      button_event_pending = 0;
+      toggle_requested = 1;
+    }
+    if (toggle_requested)
+    {
+      Handle_Streaming_Toggle();
+    }
 
-	  // Non-blocking-ish check for "Enter" pressed in the terminal (5 ms max wait)
-	  if (Check_Enter_Pressed())
-	  {
-	        streaming_active = !streaming_active;
-	        HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin); // visual confirmation, independent of terminal
-	        if (streaming_active) {
-	            printf("--- STREAMING STARTED ---\r\n");
-	            printf("AccelX_g,AccelY_g,AccelZ_g,Temp_C,Press_hPa,AccelOK,BmeOK\r\n");
-	        } else {
-	            printf("--- STREAMING STOPPED ---\r\n");
-	        }
-	        fflush(stdout);
-	  }
+    if (streaming_active)
+    {
+      // ----------------------------------------------------------------------
+      // STEP A: POLL THE MOTION CHIP (MPU6050 Continuous Read)
+      // ----------------------------------------------------------------------
+      i2c_buf[0] = MPU6050_ACCEL_XOUT_H;
+      HAL_I2C_Master_Transmit(&hi2c1, MPU6050_ADDR, i2c_buf, 1, 50);
+      if (HAL_I2C_Master_Receive(&hi2c1, MPU6050_ADDR, i2c_buf, 6, 50) == HAL_OK) {
+        accel_read_ok = 1;
+        raw_accel_x = (int16_t)((i2c_buf[0] << 8) | i2c_buf[1]);
+        raw_accel_y = (int16_t)((i2c_buf[2] << 8) | i2c_buf[3]);
+        raw_accel_z = (int16_t)((i2c_buf[4] << 8) | i2c_buf[5]);
 
-	  if (streaming_active)
-	  {
-	        // ----------------------------------------------------------------------
-	        // STEP A: POLL THE MOTION CHIP (MPU6050 Continuous Read)
-	        // ----------------------------------------------------------------------
-	        i2c_buf[0] = MPU6050_ACCEL_XOUT_H;
-	        HAL_I2C_Master_Transmit(&hi2c1, MPU6050_ADDR, i2c_buf, 1, 50);
-	        if (HAL_I2C_Master_Receive(&hi2c1, MPU6050_ADDR, i2c_buf, 6, 50) == HAL_OK) {
-	            accel_read_ok = 1;
-	            raw_accel_x = (int16_t)((i2c_buf[0] << 8) | i2c_buf[1]);
-	            raw_accel_y = (int16_t)((i2c_buf[2] << 8) | i2c_buf[3]);
-	            raw_accel_z = (int16_t)((i2c_buf[4] << 8) | i2c_buf[5]);
+        accel_x = (float)raw_accel_x / 16384.0f;
+        accel_y = (float)raw_accel_y / 16384.0f;
+        accel_z = (float)raw_accel_z / 16384.0f;
+      } else {
+        accel_read_ok = 0; // keeps last-known values, but flags them as stale
+      }
 
-	            accel_x = (float)raw_accel_x / 16384.0f;
-	            accel_y = (float)raw_accel_y / 16384.0f;
-	            accel_z = (float)raw_accel_z / 16384.0f;
-	        } else {
-	            accel_read_ok = 0; // keeps last-known values, but flags them as stale
-	        }
+      // ----------------------------------------------------------------------
+      // STEP B: TRIGGER CLIMATE SNAPSHOT (BME280 Forced Mode Activation)
+      // ----------------------------------------------------------------------
+      i2c_buf[0] = BME280_REG_CTRL_MEAS;
+      i2c_buf[1] = 0x25; // Temp oversampling x1, Press oversampling x1, Forced Mode
+      HAL_I2C_Master_Transmit(&hi2c1, BME280_ADDR, i2c_buf, 2, 50);
 
-	        // ----------------------------------------------------------------------
-	        // STEP B: TRIGGER CLIMATE SNAPSHOT (BME280 Forced Mode Activation)
-	        // ----------------------------------------------------------------------
-	        i2c_buf[0] = BME280_REG_CTRL_MEAS;
-	        i2c_buf[1] = 0x25; // Temp oversampling x1, Press oversampling x1, Forced Mode
-	        HAL_I2C_Master_Transmit(&hi2c1, BME280_ADDR, i2c_buf, 2, 50);
+      HAL_Delay(10); // Give the sensor a brief window to complete conversion math
 
-	        HAL_Delay(10); // Give the sensor a brief window to complete conversion math
+      // ----------------------------------------------------------------------
+      // STEP C: READ OUT CLIMATE MEASUREMENTS
+      // ----------------------------------------------------------------------
+      i2c_buf[0] = BME280_REG_DATA;
+      HAL_I2C_Master_Transmit(&hi2c1, BME280_ADDR, i2c_buf, 1, 50);
+      if (HAL_I2C_Master_Receive(&hi2c1, BME280_ADDR, i2c_buf, 6, 50) == HAL_OK) {
+        bme_read_ok = 1;
+        int32_t raw_press = (int32_t)((i2c_buf[0] << 12) | (i2c_buf[1] << 4) | (i2c_buf[2] >> 4));
+        int32_t raw_temp  = (int32_t)((i2c_buf[3] << 12) | (i2c_buf[4] << 4) | (i2c_buf[5] >> 4));
 
-	        // ----------------------------------------------------------------------
-	        // STEP C: READ OUT CLIMATE MEASUREMENTS
-	        // ----------------------------------------------------------------------
-	        i2c_buf[0] = BME280_REG_DATA;
-	        HAL_I2C_Master_Transmit(&hi2c1, BME280_ADDR, i2c_buf, 1, 50);
-	        if (HAL_I2C_Master_Receive(&hi2c1, BME280_ADDR, i2c_buf, 6, 50) == HAL_OK) {
-	            bme_read_ok = 1;
-	            int32_t raw_press = (int32_t)((i2c_buf[0] << 12) | (i2c_buf[1] << 4) | (i2c_buf[2] >> 4));
-	            int32_t raw_temp  = (int32_t)((i2c_buf[3] << 12) | (i2c_buf[4] << 4) | (i2c_buf[5] >> 4));
+        bme_temp  = (float)BME280_Compensate_T(raw_temp) / 100.0f;
+        bme_press = (float)BME280_Compensate_P(raw_press) / 256.0f / 100.0f;
+      } else {
+        bme_read_ok = 0; // keeps last-known values, but flags them as stale
+      }
 
-	            bme_temp  = (float)BME280_Compensate_T(raw_temp) / 100.0f;
-	            bme_press = (float)BME280_Compensate_P(raw_press) / 256.0f / 100.0f;
-	        } else {
-	            bme_read_ok = 0; // keeps last-known values, but flags them as stale
-	        }
+      // ----------------------------------------------------------------------
+      // I2C HEALTH CHECK: recover automatically if reads keep failing
+      // ----------------------------------------------------------------------
+      if (accel_read_ok && bme_read_ok) {
+        i2c_consec_fail_count = 0;
+      } else {
+        i2c_consec_fail_count++;
+        if (i2c_consec_fail_count >= I2C_FAIL_THRESHOLD &&
+            (HAL_GetTick() - last_recovery_tick) > I2C_RECOVERY_COOLDOWN_MS) {
+          I2C_Bus_Recover();
+        }
+      }
 
-	        // ----------------------------------------------------------------------
-	        // I2C HEALTH CHECK: recover automatically if reads keep failing
-	        // ----------------------------------------------------------------------
-	        if (accel_read_ok && bme_read_ok) {
-	            i2c_consec_fail_count = 0;
-	        } else {
-	            i2c_consec_fail_count++;
-	            if (i2c_consec_fail_count >= I2C_FAIL_THRESHOLD &&
-	                (HAL_GetTick() - last_recovery_tick) > I2C_RECOVERY_COOLDOWN_MS) {
-	                I2C_Bus_Recover();
-	            }
-	        }
+      // ----------------------------------------------------------------------
+      // STEP D: EMIT MACHINE-READABLE CSV FRAME
+      // ----------------------------------------------------------------------
+      printf("%.3f,%.3f,%.3f,%.2f,%.2f,%d,%d\r\n",
+             accel_x, accel_y, accel_z, bme_temp, bme_press,
+             accel_read_ok, bme_read_ok);
+      fflush(stdout);
 
-	        // ----------------------------------------------------------------------
-	        // STEP D: EMIT MACHINE-READABLE CSV FRAME
-	        // ----------------------------------------------------------------------
-	        printf("%.3f,%.3f,%.3f,%.2f,%.2f,%d,%d\r\n", accel_x, accel_y, accel_z, bme_temp, bme_press, accel_read_ok, bme_read_ok);
-	        fflush(stdout);
-
-	        HAL_Delay(90); // Controls overall output speed (~10 samples per second)
-	  }
-	  else
-	  {
-	        HAL_Delay(20); // Idle: avoid busy-spinning while waiting to start
-	  }
+      HAL_Delay(90); // Controls overall output speed (~10 samples per second)
+    }
+    else
+    {
+      HAL_Delay(20); // Idle: avoid busy-spinning while waiting to start
+    }
 
     /* USER CODE END WHILE */
 
@@ -570,7 +571,8 @@ static void MX_GPIO_Init(void)
   * @brief  Called by the HAL when a configured EXTI line fires. B1 (blue User
   *         button) is wired to a falling-edge interrupt. A simple 200 ms
   *         software debounce prevents a single physical press from being
-  *         read as several rapid toggles.
+  *         read as several rapid toggles. The ISR only raises a flag; the
+  *         main loop does the actual start/stop and printing.
   */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
@@ -580,15 +582,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
     if ((now - last_button_tick) > 200)
     {
       last_button_tick = now;
-      streaming_active = !streaming_active;
-      HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin); // visual confirmation, independent of terminal
-      if (streaming_active) {
-        printf("--- STREAMING STARTED ---\r\n");
-        printf("AccelX_g,AccelY_g,AccelZ_g,Temp_C,Press_hPa,AccelOK,BmeOK\r\n");
-      } else {
-        printf("--- STREAMING STOPPED ---\r\n");
-      }
-      fflush(stdout);
+      button_event_pending = 1; // handled in the main loop, never here
     }
   }
 }

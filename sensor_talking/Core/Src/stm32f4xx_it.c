@@ -200,4 +200,20 @@ void SysTick_Handler(void)
 
 /* USER CODE BEGIN 1 */
 
+/**
+  * @brief This function handles EXTI line[15:10] interrupts (B1 User button on PC13).
+  *
+  * main.c enables EXTI15_10_IRQn manually in MX_GPIO_Init(). Without this
+  * handler, the vector falls through to Default_Handler (an infinite loop)
+  * and the first button press freezes the MCU.
+  *
+  * NOTE: if you later enable "EXTI line[15:10] interrupts" in the .ioc NVIC
+  * settings, CubeMX will generate its own copy of this handler. Delete this
+  * one then, or the build fails with a duplicate definition.
+  */
+void EXTI15_10_IRQHandler(void)
+{
+  HAL_GPIO_EXTI_IRQHandler(B1_Pin);
+}
+
 /* USER CODE END 1 */
