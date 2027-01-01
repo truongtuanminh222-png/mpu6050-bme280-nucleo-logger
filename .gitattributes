@@ -1,0 +1,4 @@
+* text=auto
+
+# Third-party ST code: exclude from GitHub language statistics
+sensor_talking/Drivers/** linguist-vendored
